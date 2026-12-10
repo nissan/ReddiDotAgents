@@ -65,10 +65,9 @@ Tell the user which of these to run, in a terminal you are not driving, for each
 ```sh
 omp login anthropic
 omp login openai-codex
-omp login google-antigravity
 ```
 
-Then verify with `omp usage accounts`. A provider the user does not subscribe to can stay logged out: the balancer gives it zero weight and uses it only as a last-resort fallback.
+Then verify with `omp usage accounts`. A provider the user does not subscribe to can stay logged out: the balancer gives it zero weight and uses it only as a last-resort fallback. Do not suggest a Google login (`google-antigravity`, `google-gemini-cli`): the kit disables omp's Google providers, because Antigravity subscription access through omp risks account suspension.
 
 ### 5. Firstmate (only if the user wants it)
 

@@ -1,5 +1,4 @@
-// Balances subagent spawns across subscription quota lanes: Claude (anthropic), ChatGPT (openai-codex),
-// Antigravity Gemini, and Antigravity's Claude pool.
+// Balances subagent spawns across subscription quota lanes: Claude (anthropic) and ChatGPT (openai-codex).
 //
 // Agents opt in through `task.agentModelOverrides` pointing at a tier role (`@cheap`, `@mid`, `@high`), or a
 // spawn names `@frontier` (Claude Fable or GPT Astra, whichever subscription has quota).
@@ -45,20 +44,6 @@ const LANES: readonly Lane[] = [
 		counts: (l, tier) => tier === "frontier" || !l.scope?.tier,
 	},
 	{ name: "gpt", provider: "openai-codex", tiers: WITH_FRONTIER, counts: () => true },
-	// Gemini windows; the Argon-only window gates just the `high` tier's gemini-4-argon.
-	{
-		name: "gemini",
-		provider: "google-antigravity",
-		tiers: ALL_TIERS,
-		counts: (l, tier) => !!l.id?.includes(":google:") && (tier === "high" || !l.id.includes("argon")),
-	},
-	// Antigravity's "Claude & GPT (shared)" pool; it has no Haiku, so no cheap tier.
-	{
-		name: "agclaude",
-		provider: "google-antigravity",
-		tiers: ["mid", "high"],
-		counts: l => !!l.id?.includes(":anthropic:"),
-	},
 ];
 
 const USAGE_TTL_MS = 180_000;

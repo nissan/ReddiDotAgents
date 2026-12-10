@@ -32,6 +32,14 @@ for role in $used; do
 done
 [ "$missing" = 0 ] && ok "every @role in use is defined ($(printf '%s\n' "$used" | wc -l | tr -d ' ') roles)"
 
+# No role or fallback chain routes to a provider the kit disables (omp's Google providers: see README).
+routed=$(jq -r '(.modelRoles[], ."retry.fallbackChains"[][]) | select(type == "string")' omp/settings.json | tr ', ' '\n\n' | grep -v '^@' | grep / | cut -d/ -f1 | sort -u)
+banned=0
+for provider in $(jq -r '.disabledProviders[]' omp/settings.json); do
+  printf '%s\n' "$routed" | grep -qx "$provider" && { bad "provider $provider is disabled but a role or fallback chain routes to it"; banned=1; }
+done
+[ "$banned" = 0 ] && ok "no role or fallback chain routes to a disabled provider"
+
 # A dispatch rule or default with no candidate makes Firstmate ignore every rule.
 for f in firstmate/crew-dispatch.json firstmate/crew-dispatch.cursor.json; do
   if jq -e '(.default | length > 0) and ([.rules[].use | length > 0] | all)' "$f" >/dev/null; then

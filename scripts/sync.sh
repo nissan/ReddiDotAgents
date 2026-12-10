@@ -27,7 +27,7 @@ Usage: scripts/sync.sh [--check | --apply] [options]
   --with-firstmate        Opt in to legacy Firstmate dispatch (disabled by default).
   --skip-firstmate        Do not inspect or manage any Firstmate home.
   --firstmate-home DIR    Opt in and select a Firstmate home.
-  --dispatch NAME         Crew dispatch profile: "default" (Claude, ChatGPT, Antigravity)
+  --dispatch NAME         Crew dispatch profile: "default" (Claude, ChatGPT)
                           or "cursor" (Cursor subscription, including Grok through
                           Cursor) for a home whose primary runs in Cursor or Grok.
   --upgrade-npm           With --apply, also reinstall listed npm tools at @latest.

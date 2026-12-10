@@ -13,16 +13,18 @@ Project security and explicit owner permissions remain authoritative.
 
 ## What you get
 
-**Tiers by kind of work, across three subscriptions.** Each tier pairs the newest model of each family at a similar price point:
+**Tiers by kind of work, across two subscriptions.** Each tier pairs the newest model of each family at a similar price point:
 
-| Tier | Used by | Claude | ChatGPT (Codex) | Antigravity Gemini | Antigravity Claude |
-|---|---|---|---|---|---|
-| `cheap` | `scout`, `sonic` subagents; small crew tasks | Haiku 5.5 | GPT-6 Luna | Gemini 3.8 Flash | none |
-| `mid` | `task` subagents, eval `agent()`/`workpool()`; ordinary crew work | Sonnet 5.5 | GPT-6.1 Terra | Gemini 3.8 Flash | Sonnet 5.5 |
-| `high` | Everyday crew work and anything unclear (the default, at medium effort); `reviewer`, `security-reviewer`; high-risk work | Opus 5.5 | GPT-6.1 Sol | Gemini 4 Argon | Opus 5.5 |
-| `frontier` | Big, ambiguous jobs expected to run for hours; planned at medium effort, run at high | Fable 5.2 | GPT-6 Astra | none | none |
+| Tier | Used by | Claude | ChatGPT (Codex) |
+|---|---|---|---|
+| `cheap` | `scout`, `sonic` subagents; small crew tasks | Haiku 5.5 | GPT-6 Luna |
+| `mid` | `task` subagents, eval `agent()`/`workpool()`; ordinary crew work | Sonnet 5.5 | GPT-6.1 Terra |
+| `high` | Everyday crew work and anything unclear (the default, at medium effort); `reviewer`, `security-reviewer`; high-risk work | Opus 5.5 | GPT-6.1 Sol |
+| `frontier` | Big, ambiguous jobs expected to run for hours; planned at medium effort, run at high | Fable 5.2 | GPT-6 Astra |
 
 The `mid` tier is for a clear, scoped fix and `cheap` for side jobs (search, logs, tests). The frontier tier uses whichever of Fable 5.2 and Astra has quota.
+
+**No Google providers.** Google providers are not used (owner decision, 11 December 2026): Antigravity subscription access through a third-party harness such as omp is against Google's terms of service and risks account suspension. `omp/settings.json` therefore disables omp's Google providers (`google-antigravity`, `google-gemini-cli`, `google`, `google-vertex`) through `disabledProviders`, and no role, fallback chain or dispatch candidate names one; `scripts/check.sh` fails if a role or fallback chain does. A refresh leaves roles from an earlier kit version (`cheap_gemini`, `mid_gemini`, `mid_agclaude`, `high_gemini`, `high_agclaude`) in your config as your own keys: they point at a disabled provider and can be deleted.
 
 **Cursor and Grok.** A session running in Cursor or Grok uses the Cursor subscription's own tiers. Grok models are reached through Cursor, not a separate xAI login:
 
@@ -102,7 +104,6 @@ Start your agent in this directory and ask it to preview the pinned kit. Apply o
    ```sh
    omp login anthropic
    omp login openai-codex
-   omp login google-antigravity
    omp usage accounts        # confirm
    ```
 4. Optional legacy maintenance only: after an owner checkpoint and explicit permission, an existing Firstmate home including [#52](https://github.com/nissan/firstmate/pull/52) may use `scripts/sync.sh --with-firstmate --apply`. Do not create a new Firstmate dependency for baseline adoption.
@@ -121,7 +122,7 @@ scripts/sync.sh --apply --upgrade-npm   # also update the npm tools to @latest
 
 ## How the sync treats your own settings
 
-- **omp** (`~/.omp/agent/config.yml`): only the keys in [`omp/settings.json`](omp/settings.json) are managed. Record values such as `modelRoles` are merged key by key, so your own roles survive and the kit's roles win. omp rewrites the file when settings change, so YAML comments are not preserved; the pre-change file is kept in the backup.
+- **omp** (`~/.omp/agent/config.yml`): only the keys in [`omp/settings.json`](omp/settings.json) are managed. Record values such as `modelRoles` are merged key by key, so your own roles survive and the kit's roles win. Every other value, including the `disabledProviders` list, is replaced by the kit's. omp rewrites the file when settings change, so YAML comments are not preserved; the pre-change file is kept in the backup.
 - **Pi** (`~/.pi/agent/settings.json`): deep-merged with [`pi/settings.json`](pi/settings.json). Other keys stay.
 - **Instructions** (`AGENTS.md` in each harness's agent directory): the fleet rules live between `reddidotagents:begin` and `reddidotagents:end` markers. Text outside the markers is yours and is never changed.
 - **Safe instruction writes**: malformed, duplicate, reversed or non-regular instruction targets are refused. Updates retain backups and use an atomic replacement. Missing prerequisites make `--apply` fail; partial setup is not a successful rollout.
