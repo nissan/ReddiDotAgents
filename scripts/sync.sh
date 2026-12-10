@@ -24,7 +24,7 @@ Usage: scripts/sync.sh [--check | --apply] [options]
   --check                 Report drift only (default). Exit 1 on drift.
   --apply                 Apply the kit, backing up every changed file first.
   --firstmate-home DIR    Firstmate home (default: $FIRSTMATE_HOME or ~/firstmate).
-  --dispatch NAME         Crew dispatch profile: "default" (Claude, ChatGPT, Antigravity)
+  --dispatch NAME         Crew dispatch profile: "default" (Claude, ChatGPT)
                           or "cursor" (Cursor subscription, including Grok through
                           Cursor) for a home whose primary runs in Cursor or Grok.
   --upgrade-npm           With --apply, also reinstall listed npm tools at @latest.
