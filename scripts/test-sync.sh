@@ -81,7 +81,7 @@ cat >"$LOCAL" <<'JSON'
     "use": {
       "cheap": [ { "harness": "omp", "model": "@cheap_local", "provider": "local" } ],
       "mid": [ { "harness": "omp", "model": "@mid_local", "provider": "local", "effort": "high" } ],
-      "high": [ { "harness": "omp", "model": "@high_gemini", "provider": "agy", "effort": "auto" } ]
+      "high": [ { "harness": "omp", "model": "@high_claude", "provider": "claude", "effort": "auto" } ]
     },
     "rules": [
       { "when": "Docs-only edits", "use": [ { "harness": "omp", "model": "@cheap_gpt", "provider": "codex" } ], "select": "quota-balanced", "why": "Local docs rule" }
@@ -98,23 +98,23 @@ cp "$LOCAL" "$K2/local.json"
 printf '{"modelRoles": {"cheap_claude": "local/stale"}}' >"$M2/omp/config.yml"
 run_sync "$K2" "$M2" --apply
 check "apply with local.json exits 0" 0 "$RC"
-check "omp cheap = kit lanes then local lane" "@cheap_claude, @cheap_gpt, @cheap_gemini, @cheap_local" "$(roles cheap "$M2")"
-check "omp mid = kit lanes then local lanes in declared order" "@mid_claude, @mid_gpt, @mid_gemini, @mid_agclaude, @mid_local, @cheap_local" "$(roles mid "$M2")"
-check "omp high untouched by local.json" "@high_claude, @high_gpt, @high_gemini, @high_agclaude" "$(roles high "$M2")"
+check "omp cheap = kit lanes then local lane" "@cheap_claude, @cheap_gpt, @cheap_local" "$(roles cheap "$M2")"
+check "omp mid = kit lanes then local lanes in declared order" "@mid_claude, @mid_gpt, @mid_local, @cheap_local" "$(roles mid "$M2")"
+check "omp high untouched by local.json" "@high_claude, @high_gpt" "$(roles high "$M2")"
 check "local role definitions are installed" '["local/small-coder","local/mid-coder:high"]' "$(jq -c '[.modelRoles.cheap_local, .modelRoles.mid_local]' "$M2/omp/config.yml")"
 check "kit role definition wins over current config" "anthropic/claude-haiku-5-5:auto" "$(jq -r .modelRoles.cheap_claude "$M2/omp/config.yml")"
 check "dispatch keeps the kit rules and appends the local rule" '["cheap","mid","high","frontier",null]' "$(dispatch '.rules | map(.tier)' "$M2")"
 check "cheap rule = kit lanes with kit effort, then the local lane without effort" \
-  '[["@cheap_gpt","auto"],["@cheap_claude","auto"],["@cheap_gemini","auto"],["@cheap_local",null]]' \
+  '[["@cheap_gpt","auto"],["@cheap_claude","auto"],["@cheap_local",null]]' \
   "$(dispatch '.rules[0].use | map([.model, .effort])' "$M2")"
-check "local lane effort is kept exactly" '[["@mid_local","high"]]' "$(dispatch '.rules[1].use[4:] | map([.model, .effort])' "$M2")"
+check "local lane effort is kept exactly" '[["@mid_local","high"]]' "$(dispatch '.rules[1].use[2:] | map([.model, .effort])' "$M2")"
 check "local rule reusing a kit lane is kept whole" \
   '{"when":"Docs-only edits","use":[{"harness":"omp","model":"@cheap_gpt","provider":"codex"}],"select":"quota-balanced","why":"Local docs rule"}' \
   "$(dispatch '.rules[4]' "$M2")"
 check "kit why text is installed on extended rules" "$(jq -r '.rules[0].why' "$ROOT/firstmate/crew-dispatch.json")" "$(jq -r '.rules[0].why' "$M2/fm/config/crew-dispatch.json")"
-check "default = kit lanes then local lane" '["@high_gpt","@high_claude","@high_gemini","@high_agclaude","@mid_local"]' "$(dispatch '.default | map(.model)' "$M2")"
+check "default = kit lanes then local lane" '["@high_gpt","@high_claude","@mid_local"]' "$(dispatch '.default | map(.model)' "$M2")"
 check "a local lane repeating a kit profile is written once in its rule" \
-  '[["@high_gpt","auto"],["@high_claude","auto"],["@high_gemini","auto"],["@high_agclaude","auto"]]' \
+  '[["@high_gpt","auto"],["@high_claude","auto"]]' \
   "$(dispatch '.rules[2].use | map([.model, .effort])' "$M2")"
 check "no rule or default repeats a harness, model, effort profile" '[]' \
   "$(dispatch '[(.rules[].use), .default] | map(map([.harness, .model, .effort])) | map(select(length != (unique | length)))' "$M2")"
@@ -125,15 +125,15 @@ run_sync "$K2" "$M2" --apply
 check "second apply changes nothing" "$before" "$(cat "$M2/omp/config.yml" "$M2/fm/config/crew-dispatch.json")"
 
 # --- 3. The kit retires a lane and rewrites a rationale: both reach a synced machine, local additions stay.
-jq '.modelRoles |= (del(.cheap_gemini) | .cheap = "@cheap_claude, @cheap_gpt")' "$K2/omp/settings.json" >"$K2/omp/settings.json.new"
+jq '.modelRoles |= (del(.cheap_claude) | .cheap = "@cheap_gpt")' "$K2/omp/settings.json" >"$K2/omp/settings.json.new"
 mv "$K2/omp/settings.json.new" "$K2/omp/settings.json"
-jq '.rules[0] |= (.use |= map(select(.model != "@cheap_gemini")) | .why = "Updated cheap rationale")' "$K2/firstmate/crew-dispatch.json" >"$K2/firstmate/crew-dispatch.json.new"
+jq '.rules[0] |= (.use |= map(select(.model != "@cheap_claude")) | .why = "Updated cheap rationale")' "$K2/firstmate/crew-dispatch.json" >"$K2/firstmate/crew-dispatch.json.new"
 mv "$K2/firstmate/crew-dispatch.json.new" "$K2/firstmate/crew-dispatch.json"
 run_sync "$K2" "$M2" --check
 check "retired lane shows as drift" 1 "$RC"
 run_sync "$K2" "$M2" --apply
-check "retired omp lane leaves the tier list, local lane stays" "@cheap_claude, @cheap_gpt, @cheap_local" "$(roles cheap "$M2")"
-check "retired dispatch lane leaves the rule, local lane stays" '["@cheap_gpt","@cheap_claude","@cheap_local"]' "$(dispatch '.rules[0].use | map(.model)' "$M2")"
+check "retired omp lane leaves the tier list, local lane stays" "@cheap_gpt, @cheap_local" "$(roles cheap "$M2")"
+check "retired dispatch lane leaves the rule, local lane stays" '["@cheap_gpt","@cheap_local"]' "$(dispatch '.rules[0].use | map(.model)' "$M2")"
 check "kit rationale refresh reaches the extended rule" "Updated cheap rationale" "$(jq -r '.rules[0].why' "$M2/fm/config/crew-dispatch.json")"
 check "local rule survives the kit change" "Docs-only edits" "$(jq -r '.rules[4].when' "$M2/fm/config/crew-dispatch.json")"
 run_sync "$K2" "$M2" --check
@@ -212,7 +212,7 @@ rm "$K4b/local.json"
 printf '{}\n' >"$K4/local.json"
 run_sync "$K4" "$M4" --apply
 check "empty local.json lets apply proceed" 0 "$RC"
-check "undeclared omp lane is dropped" "@cheap_claude, @cheap_gpt, @cheap_gemini" "$(roles cheap "$M4")"
+check "undeclared omp lane is dropped" "@cheap_claude, @cheap_gpt" "$(roles cheap "$M4")"
 check "undeclared dispatch additions are dropped" "$(jq -cS . "$ROOT/firstmate/crew-dispatch.json")" "$(jq -cS . "$M4/fm/config/crew-dispatch.json")"
 check "the pre-change files were backed up" 2 "$(find "$M4/bak" -type f | wc -l | tr -d ' ')"
 check "check guidance points at migration, not a plain apply" 1 "$(grep -c 'apply will stop until the machine-local entries above are declared' <<<"$CHECK_OUT")"

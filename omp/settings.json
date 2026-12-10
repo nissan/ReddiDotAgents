@@ -1,31 +1,27 @@
 {
   "defaultThinkingLevel": "auto",
+  "disabledProviders": ["google-antigravity", "google-gemini-cli", "google", "google-vertex"],
   "modelRoles": {
     "default": "openai-codex/gpt-6.1-sol:auto",
     "smol": "openai-codex/gpt-6-luna:auto",
     "slow": "anthropic/claude-opus-5-5:auto",
-    "cheap": "@cheap_claude, @cheap_gpt, @cheap_gemini",
-    "mid": "@mid_claude, @mid_gpt, @mid_gemini, @mid_agclaude",
-    "high": "@high_claude, @high_gpt, @high_gemini, @high_agclaude",
+    "cheap": "@cheap_claude, @cheap_gpt",
+    "mid": "@mid_claude, @mid_gpt",
+    "high": "@high_claude, @high_gpt",
     "frontier": "@frontier_claude, @frontier_gpt",
     "cheap_claude": "anthropic/claude-haiku-5-5:auto",
     "cheap_gpt": "openai-codex/gpt-6-luna:auto",
-    "cheap_gemini": "google-antigravity/gemini-3.8-flash:auto",
     "mid_claude": "anthropic/claude-sonnet-5-5:auto",
     "mid_gpt": "openai-codex/gpt-6.1-terra:auto",
-    "mid_gemini": "google-antigravity/gemini-3.8-flash:auto",
-    "mid_agclaude": "google-antigravity/claude-sonnet-5-5:auto",
     "high_claude": "anthropic/claude-opus-5-5:auto",
     "high_gpt": "openai-codex/gpt-6.1-sol:auto",
-    "high_gemini": "google-antigravity/gemini-4-argon:auto",
-    "high_agclaude": "google-antigravity/claude-opus-5-5:auto",
     "frontier_claude": "anthropic/claude-fable-5-2:high",
     "frontier_gpt": "openai-codex/gpt-6-astra:high",
     "cheap_cursor": "cursor/composer-2.5",
-    "mid_cursor": "cursor/claude-sonnet-5-medium",
+    "mid_cursor": "cursor/claude-sonnet-5-5",
     "high_cursor": "cursor/claude-opus-5-5",
-    "frontier_cursor": "cursor/claude-fable-5-1-high",
-    "cheap_grok": "cursor/grok-code-fast-1",
+    "frontier_cursor": "cursor/claude-fable-5-2:high",
+    "cheap_grok": "cursor/cursor-grok-4.5-fast",
     "mid_grok": "cursor/cursor-grok-4.6",
     "high_grok": "cursor/grok-4.7",
     "judge": "openai-codex/gpt-6-luna"
@@ -40,7 +36,7 @@
   "task.enableEffort": true,
   "task.maxEffort": "high",
   "retry.fallbackChains": {
-    "judge": ["anthropic/claude-haiku-5-5", "google-antigravity/gemini-3.8-flash"],
-    "default": ["anthropic/claude-opus-5-5", "google-antigravity/claude-opus-5-5"]
+    "judge": ["anthropic/claude-haiku-5-5"],
+    "default": ["anthropic/claude-opus-5-5"]
   }
 }
